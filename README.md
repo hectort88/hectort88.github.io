@@ -29,6 +29,7 @@
 - [Modern Embedded Systems Programming](https://www.youtube.com/playlist?list=PLPW8O6W-1chwyTzI3BHwBLbGQoPFxPAPM)
 - [Learn Makefiles](https://makefiletutorial.com/)
 - [MIT Missing Semester of CS Education](https://missing.csail.mit.edu/)
+- [System Design Interview Notes](https://github.com/liquidslr/system-design-notes)
 
 ## Databases
 - [MySQL for Developers](https://planetscale.com/learn/courses/mysql-for-developers)

@@ -71,6 +71,7 @@
 - [Jim Fisher](https://jameshfisher.com/)
 - [Jens Gustedt's Blog](https://gustedt.wordpress.com/)
 - [Max Bernstein](https://bernsteinbear.com/)
+- [Required Reading Feed](https://theconsensus.dev/developers.html)
 
 ## Youtube Channels
 - [@MattGodbolt](https://www.youtube.com/@MattGodbolt)

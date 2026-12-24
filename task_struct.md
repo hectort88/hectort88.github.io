@@ -4,6 +4,33 @@ While all operating systems (Linux, Windows, and macOS) use a PCB concept with t
 
 ---
 
+## General Parts of a Task Structure
+
+A task structure describes both an execution context and the operating-system resources associated with it. The exact fields and their organization vary by kernel, but a PCB commonly contains these groups:
+
+| Part | Purpose | Linux `task_struct` examples |
+| :--- | :--- | :--- |
+| **Identity** | Distinguishes tasks and groups related execution contexts, such as threads in one process. | `pid` identifies a task; `tgid` identifies its thread group, corresponding to the user-visible process ID. |
+| **Execution state** | Records whether the task is running, waiting, stopped, or exiting, as well as flags that modify its behavior. | `__state` (or older kernel versions' `state`), `exit_state`, and `flags`. |
+| **Scheduling information** | Gives the scheduler enough information to choose the task, apply its policy, and account for CPU time. | `policy`, `prio`, `static_prio`, `rt_priority`, `sched_class`, `se`, and run-queue-related fields. |
+| **Saved processor context** | Stores the register and stack state needed to suspend one task and later resume it. | `thread` contains architecture-specific state, while `stack` points to the kernel stack. The thread boundary is also represented by `thread_info`. |
+| **Address space and memory state** | Associates the task with virtual memory mappings and memory-management information. | `mm` points to the task's address space; kernel threads use `NULL`. `active_mm` can retain the address-space reference needed while a kernel task runs. |
+| **Open files and file-system context** | Tracks file descriptors and the task's view of the file system. | `files` contains the open-file table; `fs` contains the current root directory, current working directory, and related permissions context. |
+| **Credentials and security** | Determines what operations and resources the task may access. | `cred` and `real_cred` hold effective, real, saved, and file-system identity and capability information. |
+| **Signals and event handling** | Records pending asynchronous events and how the task will respond to them. | `pending` and `shared_pending`, with handlers and masks represented through `signal` and `sighand`. |
+| **Relationships and synchronization** | Connects the task to parents, children, threads, and kernel wait/synchronization mechanisms. | `parent`, `real_parent`, `children`, `sibling`, `group_leader`, and synchronization-related lists and wait information. |
+| **Namespaces and process environment** | Describes the task's view of shared system resources. | `nsproxy` refers to namespaces such as PID, mount, network, IPC, and user namespaces; `uts_ns` and related namespace state are reached through namespace structures. |
+| **Accounting, timers, and limits** | Measures resource use and enforces runtime policy. | `utime`, `stime`, and scheduler accounting fields, CPU timers, resource-limit access, and exit status fields. |
+| **Tracing and debugging state** | Supports monitoring, stopping, profiling, and fault analysis without changing normal execution semantics. | `ptrace`, `audit_context`, tracing-related flags, and debugging state. |
+
+These areas are not all independent: for example, the scheduler can switch a process only after the saved processor context and memory context are consistent, while access checks combine task credentials with file-system and security state.
+
+Many PCB fields are pointers to shared data rather than copies. In Linux, threads created in the same process share selected objects such as `mm`, `files`, `fs`, and `signal`, but each thread still has its own `task_struct`, kernel stack, scheduling state, and saved execution context. This sharing model is why the same structure represents both a process's initial thread and additional threads.
+
+> **Note:** `task_struct` is very large and version-dependent. The categories above describe stable responsibilities; individual field names, their types, and their placement can change between Linux kernel releases. Architecture-specific parts are spread through types such as `thread_struct` rather than kept in portable scheduler code.
+
+---
+
 ## Comparison of Core Process Structures
 
 | Operating System | Primary Process Control Block (PCB) | Kernel Architecture Foundation | Key Structural/Philosophical Difference |
